@@ -8,7 +8,11 @@ import { usePromptStream } from '../../hooks/usePromptStream'
 
 export type MediaKind = 'image' | 'audio'
 
-export function buildMediaPrompt(kind: MediaKind, text: string, media: Blob): LanguageModelMessage[] {
+export function buildMediaPrompt(
+  kind: MediaKind,
+  text: string,
+  media: Blob,
+): LanguageModelMessage[] {
   const part: LanguageModelMessageContent =
     kind === 'image' ? { type: 'image', value: media } : { type: 'audio', value: media }
   return [{ role: 'user', content: [{ type: 'text', value: text }, part] }]

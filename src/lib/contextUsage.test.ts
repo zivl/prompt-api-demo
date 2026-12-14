@@ -1,4 +1,9 @@
-import { contextUsagePercent, formatContextUsage, formatTokens, usageSeverity } from './contextUsage'
+import {
+  contextUsagePercent,
+  formatContextUsage,
+  formatTokens,
+  usageSeverity,
+} from './contextUsage'
 
 describe('context usage formatting', () => {
   it('formats a known ratio with a percentage', () => {

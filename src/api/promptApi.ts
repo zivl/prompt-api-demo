@@ -37,7 +37,11 @@ export function isLanguageCode(value: string): value is LanguageCode {
   return LANGUAGES.some((language) => language.code === value)
 }
 
-export const INPUT_TYPES = ['text', 'image', 'audio'] as const satisfies readonly LanguageModelMessageType[]
+export const INPUT_TYPES = [
+  'text',
+  'image',
+  'audio',
+] as const satisfies readonly LanguageModelMessageType[]
 
 /** UI-level model configuration, turned into API options by `buildCoreOptions`. */
 export interface ModelConfig {
@@ -96,7 +100,10 @@ export function hasUserActivation(): boolean {
 export function assertUserActivation(availability: LanguageModelAvailability | null): void {
   const needsDownload = availability === 'downloadable' || availability === 'downloading'
   if (needsDownload && !hasUserActivation()) {
-    throw new DOMException('create() needs a click or key press to start the download.', 'NotAllowedError')
+    throw new DOMException(
+      'create() needs a click or key press to start the download.',
+      'NotAllowedError',
+    )
   }
 }
 
@@ -264,7 +271,10 @@ export async function* streamPrompt(
   } catch (error) {
     settled = true
     const aborted = isAbortError(error) || options.signal?.aborted === true
-    end(aborted ? 'aborted' : 'error', aborted ? `after ${chunks} chunks` : mapPromptApiError(error).title)
+    end(
+      aborted ? 'aborted' : 'error',
+      aborted ? `after ${chunks} chunks` : mapPromptApiError(error).title,
+    )
     throw aborted && !isAbortError(error) ? createAbortError() : error
   } finally {
     if (!settled) {
@@ -308,7 +318,10 @@ export function measureContextUsage(
 ): Promise<number> {
   if (!supportsMeasureContextUsage(session)) {
     return Promise.reject(
-      new DOMException('measureContextUsage() is not available in this browser.', 'NotSupportedError'),
+      new DOMException(
+        'measureContextUsage() is not available in this browser.',
+        'NotSupportedError',
+      ),
     )
   }
   return trackCall(

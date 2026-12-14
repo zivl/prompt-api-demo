@@ -122,7 +122,10 @@ export function StructuredOutputPage() {
               error={!validation.ok}
               helperText={validation.ok ? 'Valid JSON Schema' : validation.error}
               slotProps={{
-                htmlInput: { spellCheck: false, style: { fontFamily: MONO_FONT_FAMILY, fontSize: 13 } },
+                htmlInput: {
+                  spellCheck: false,
+                  style: { fontFamily: MONO_FONT_FAMILY, fontSize: 13 },
+                },
               }}
             />
 
@@ -137,8 +140,8 @@ export function StructuredOutputPage() {
                 label="omitResponseConstraintInput"
               />
               <FormHelperText sx={{ mt: 0 }}>
-                Leaves the schema out of the prompt text to save context. The docs recommend describing
-                the expected format in the prompt when you turn this on.
+                Leaves the schema out of the prompt text to save context. The docs recommend
+                describing the expected format in the prompt when you turn this on.
               </FormHelperText>
             </div>
 

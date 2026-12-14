@@ -27,7 +27,10 @@ const availability = await LanguageModel.availability(options);
 console.log(availability);`
 }
 
-export function createSessionSnippet(options: LanguageModelCoreOptions, systemPrompt: string): string {
+export function createSessionSnippet(
+  options: LanguageModelCoreOptions,
+  systemPrompt: string,
+): string {
   return `${availabilitySnippet(options)}
 
 // Call create() from a click handler: the first call downloads the model
@@ -117,7 +120,7 @@ export interface MultimodalSnippetInput {
 export function multimodalSnippet({ kind, options, prompt }: MultimodalSnippetInput): string {
   const source =
     kind === 'image'
-      ? "const media = fileInput.files[0]; // a Blob (File); <img>, <canvas>, ImageBitmap also work"
+      ? 'const media = fileInput.files[0]; // a Blob (File); <img>, <canvas>, ImageBitmap also work'
       : 'const media = recordedBlob; // a Blob or ArrayBuffer (audio needs a GPU)'
   return `${FEATURE_DETECT}
 

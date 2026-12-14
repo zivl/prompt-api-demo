@@ -73,14 +73,19 @@ describe('feature detection', () => {
 
 describe('buildCoreOptions', () => {
   it('declares text input and output in the chosen language', () => {
-    expect(buildCoreOptions({ inputs: ['text'], language: 'ja', samplingMode: null }, false)).toEqual({
+    expect(
+      buildCoreOptions({ inputs: ['text'], language: 'ja', samplingMode: null }, false),
+    ).toEqual({
       expectedInputs: [{ type: 'text', languages: ['ja'] }],
       expectedOutputs: [{ type: 'text', languages: ['ja'] }],
     })
   })
 
   it('adds image and audio inputs without languages and always keeps text', () => {
-    const options = buildCoreOptions({ inputs: ['image', 'audio'], language: 'en', samplingMode: null }, false)
+    const options = buildCoreOptions(
+      { inputs: ['image', 'audio'], language: 'en', samplingMode: null },
+      false,
+    )
     expect(options.expectedInputs).toEqual([
       { type: 'text', languages: ['en'] },
       { type: 'image' },
@@ -142,7 +147,10 @@ describe('API calls', () => {
   })
 
   it('creates a session with a monitor that reports download progress', async () => {
-    const fake = installFakeLanguageModel({ availability: 'downloadable', downloadSteps: [0, 0.5, 1] })
+    const fake = installFakeLanguageModel({
+      availability: 'downloadable',
+      downloadSteps: [0, 0.5, 1],
+    })
     const { logger, events } = recordingLogger()
     const progress: number[] = []
     const session = await createSession(
@@ -163,7 +171,9 @@ describe('API calls', () => {
     const fake = installFakeLanguageModel()
     fake.failNext('create', new DOMException('nope', 'NotSupportedError'))
     const { logger, calls } = recordingLogger()
-    await expect(createSession(options, { logger })).rejects.toMatchObject({ name: 'NotSupportedError' })
+    await expect(createSession(options, { logger })).rejects.toMatchObject({
+      name: 'NotSupportedError',
+    })
     expect(calls[0]).toMatchObject({ outcome: 'error', detail: 'Not supported with these options' })
   })
 
@@ -172,7 +182,10 @@ describe('API calls', () => {
     const session = await createSession(options)
     const schema = { type: 'object' }
     await expect(
-      promptOnce(session, 'check', { responseConstraint: schema, omitResponseConstraintInput: true }),
+      promptOnce(session, 'check', {
+        responseConstraint: schema,
+        omitResponseConstraintInput: true,
+      }),
     ).resolves.toBe('{"ok":true}')
     expect(fake.promptCalls[0]?.options).toEqual({
       responseConstraint: schema,
@@ -189,7 +202,11 @@ describe('API calls', () => {
       'two ',
       'three',
     ])
-    expect(calls[0]).toMatchObject({ name: 'session.promptStreaming', outcome: 'success', detail: '3 chunks' })
+    expect(calls[0]).toMatchObject({
+      name: 'session.promptStreaming',
+      outcome: 'success',
+      detail: '3 chunks',
+    })
   })
 
   it('reports an aborted stream as AbortError', async () => {
@@ -199,7 +216,12 @@ describe('API calls', () => {
     const { logger, calls } = recordingLogger()
     const chunks: string[] = []
     const run = (async () => {
-      for await (const chunk of streamPrompt(session, 'hi', { signal: controller.signal }, logger)) {
+      for await (const chunk of streamPrompt(
+        session,
+        'hi',
+        { signal: controller.signal },
+        logger,
+      )) {
         chunks.push(chunk)
         controller.abort()
       }

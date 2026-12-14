@@ -29,7 +29,10 @@ describe('conversation storage', () => {
     }
     localStorage.setItem(CONVERSATION_STORAGE_KEY, '{oops')
     expect(errorOf()).toContain('not valid JSON')
-    localStorage.setItem(CONVERSATION_STORAGE_KEY, JSON.stringify({ version: 1, messages: [{ role: 'x' }] }))
+    localStorage.setItem(
+      CONVERSATION_STORAGE_KEY,
+      JSON.stringify({ version: 1, messages: [{ role: 'x' }] }),
+    )
     expect(errorOf()).toContain('unexpected format')
   })
 

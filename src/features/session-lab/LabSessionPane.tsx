@@ -53,7 +53,13 @@ export function LabSessionPane({
             role="log"
             aria-live="polite"
             aria-label={`${title} transcript`}
-            sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, maxHeight: 360, overflowY: 'auto' }}
+            sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 1.5,
+              maxHeight: 360,
+              overflowY: 'auto',
+            }}
           >
             {pane.turns.map((turn) => (
               <MessageBubble

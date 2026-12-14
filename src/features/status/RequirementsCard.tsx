@@ -34,13 +34,19 @@ function RequirementsList() {
         ))}
       </Box>
       <Typography variant="body2" sx={{ mt: 2 }}>
-        Check the model state and download progress in Chrome. Chrome blocks links to internal pages,
-        so copy this address into the address bar:
+        Check the model state and download progress in Chrome. Chrome blocks links to internal
+        pages, so copy this address into the address bar:
       </Typography>
       <Stack direction="row" spacing={1} sx={{ mt: 1, alignItems: 'center', flexWrap: 'wrap' }}>
         <Box
           component="code"
-          sx={{ fontFamily: MONO_FONT_FAMILY, px: 1, py: 0.5, borderRadius: 1, bgcolor: 'action.hover' }}
+          sx={{
+            fontFamily: MONO_FONT_FAMILY,
+            px: 1,
+            py: 0.5,
+            borderRadius: 1,
+            bgcolor: 'action.hover',
+          }}
         >
           {ON_DEVICE_INTERNALS_URL}
         </Box>
@@ -66,7 +72,8 @@ export function RequirementsCard({ supported }: { supported: boolean }) {
       <Alert severity="error" variant="outlined">
         <AlertTitle>This browser does not expose the Prompt API</AlertTitle>
         <Typography variant="body2">
-          <code>&apos;LanguageModel&apos; in self</code> is false, so every demo is disabled. You need:
+          <code>&apos;LanguageModel&apos; in self</code> is false, so every demo is disabled. You
+          need:
         </Typography>
         <RequirementsList />
       </Alert>

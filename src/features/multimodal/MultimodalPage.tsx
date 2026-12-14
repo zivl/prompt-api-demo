@@ -50,7 +50,13 @@ function ImagePanel({ disabled }: { disabled: boolean }) {
           component="img"
           src={image.url}
           alt={`Preview of ${image.name}`}
-          sx={{ maxWidth: '100%', maxHeight: 280, objectFit: 'contain', borderRadius: 1, alignSelf: 'center' }}
+          sx={{
+            maxWidth: '100%',
+            maxHeight: 280,
+            objectFit: 'contain',
+            borderRadius: 1,
+            alignSelf: 'center',
+          }}
         />
       )}
     </MediaPromptPanel>
@@ -93,7 +99,12 @@ function AudioPanel({ disabled }: { disabled: boolean }) {
       >
         <Stack direction="row" spacing={1} sx={{ justifyContent: 'center', mt: 1.5 }}>
           {recorder.status === 'recording' ? (
-            <Button color="error" variant="contained" startIcon={<StopRounded />} onClick={recorder.stop}>
+            <Button
+              color="error"
+              variant="contained"
+              startIcon={<StopRounded />}
+              onClick={recorder.stop}
+            >
               Stop recording
             </Button>
           ) : (
@@ -101,7 +112,9 @@ function AudioPanel({ disabled }: { disabled: boolean }) {
               variant="text"
               startIcon={<FiberManualRecordRounded color="error" />}
               disabled={disabled || !recorder.supported || recorder.status === 'requesting'}
-              onClick={() => void recorder.start((blob) => selectAudio(blob, 'microphone recording'))}
+              onClick={() =>
+                void recorder.start((blob) => selectAudio(blob, 'microphone recording'))
+              }
             >
               Record from microphone
             </Button>
@@ -122,7 +135,12 @@ function AudioPanel({ disabled }: { disabled: boolean }) {
         <Alert severity="warning">{fileError ?? recorder.error}</Alert>
       )}
       {audio && (
-        <audio controls src={audio.url} aria-label={`Preview of ${audio.name}`} style={{ width: '100%' }} />
+        <audio
+          controls
+          src={audio.url}
+          aria-label={`Preview of ${audio.name}`}
+          style={{ width: '100%' }}
+        />
       )}
     </MediaPromptPanel>
   )

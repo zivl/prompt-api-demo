@@ -45,7 +45,8 @@ const booleanCheck: StructuredPreset = {
   id: 'boolean',
   label: 'Yes/no check',
   description: 'A bare boolean schema: the reply is exactly true or false.',
-  prompt: 'Is this message about cooking? "Preheat the oven to 200°C and roast the vegetables for 25 minutes."',
+  prompt:
+    'Is this message about cooking? "Preheat the oven to 200°C and roast the vegetables for 25 minutes."',
   schema: { type: 'boolean' },
 }
 

@@ -20,9 +20,7 @@ const ROLE_LABEL: Record<LanguageModelMessageRole, string> = {
 export function MessageBubble({ role, text, note, streaming = false }: MessageBubbleProps) {
   const isUser = role === 'user'
   return (
-    <Box
-      sx={{ alignSelf: isUser ? 'flex-end' : 'flex-start', maxWidth: { xs: '92%', sm: '80%' } }}
-    >
+    <Box sx={{ alignSelf: isUser ? 'flex-end' : 'flex-start', maxWidth: { xs: '92%', sm: '80%' } }}>
       <Typography variant="caption" color="text.secondary" component="p" sx={{ mb: 0.25 }}>
         {ROLE_LABEL[role]}
         {note && <> · {note}</>}

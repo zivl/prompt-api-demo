@@ -35,7 +35,9 @@ function ApiLogRow({ entry }: { entry: ApiLogEntry }) {
   return (
     <TableRow>
       <TableCell sx={{ whiteSpace: 'nowrap' }}>{timeFormat.format(entry.timestamp)}</TableCell>
-      <TableCell sx={{ fontFamily: MONO_FONT_FAMILY, whiteSpace: 'nowrap' }}>{entry.name}</TableCell>
+      <TableCell sx={{ fontFamily: MONO_FONT_FAMILY, whiteSpace: 'nowrap' }}>
+        {entry.name}
+      </TableCell>
       <TableCell sx={{ fontFamily: MONO_FONT_FAMILY, wordBreak: 'break-word' }}>
         {entry.summary || '—'}
       </TableCell>

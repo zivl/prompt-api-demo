@@ -2,7 +2,9 @@ import { formatJson, parseJsonSchema, parseModelJson } from './jsonSchema'
 
 describe('parseJsonSchema', () => {
   it('accepts a valid object schema', () => {
-    const result = parseJsonSchema('{"type":"object","properties":{"a":{"type":"string"}},"required":["a"]}')
+    const result = parseJsonSchema(
+      '{"type":"object","properties":{"a":{"type":"string"}},"required":["a"]}',
+    )
     expect(result).toEqual({
       ok: true,
       schema: { type: 'object', properties: { a: { type: 'string' } }, required: ['a'] },

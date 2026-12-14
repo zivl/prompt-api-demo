@@ -43,7 +43,12 @@ export function PromptComposer({
         event.preventDefault()
         submit()
       }}
-      sx={{ display: 'flex', gap: 1, alignItems: 'flex-start', flexWrap: { xs: 'wrap', sm: 'nowrap' } }}
+      sx={{
+        display: 'flex',
+        gap: 1,
+        alignItems: 'flex-start',
+        flexWrap: { xs: 'wrap', sm: 'nowrap' },
+      }}
     >
       <TextField
         label={label}

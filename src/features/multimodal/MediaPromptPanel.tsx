@@ -54,11 +54,20 @@ export function MediaPromptPanel({
           <Stack
             direction="row"
             spacing={1}
-            sx={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', rowGap: 1 }}
+            sx={{
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              rowGap: 1,
+            }}
           >
             <Typography variant="h2">{title}</Typography>
             <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-              <AvailabilityChip supported={supported} availability={availability} checking={checking} />
+              <AvailabilityChip
+                supported={supported}
+                availability={availability}
+                checking={checking}
+              />
               <CopyCodeButton
                 getCode={() => multimodalSnippet({ kind, options: multimodal.options, prompt })}
               />
@@ -95,7 +104,12 @@ export function MediaPromptPanel({
               {multimodal.running ? 'Running…' : `Ask about the ${kind}`}
             </Button>
             {multimodal.running && (
-              <Button variant="outlined" color="error" startIcon={<StopRounded />} onClick={multimodal.stop}>
+              <Button
+                variant="outlined"
+                color="error"
+                startIcon={<StopRounded />}
+                onClick={multimodal.stop}
+              >
                 Stop
               </Button>
             )}
@@ -114,7 +128,10 @@ export function MediaPromptPanel({
               whiteSpace: 'pre-wrap',
             }}
           >
-            <Typography variant="body2" color={multimodal.output ? 'text.primary' : 'text.secondary'}>
+            <Typography
+              variant="body2"
+              color={multimodal.output ? 'text.primary' : 'text.secondary'}
+            >
               {multimodal.output || 'The response appears here.'}
               {multimodal.stopped && ' (stopped)'}
             </Typography>

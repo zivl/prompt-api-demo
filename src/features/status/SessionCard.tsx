@@ -22,7 +22,16 @@ export function SessionCard() {
         {session ? (
           <Stack spacing={2}>
             <ContextUsageBar usage={usage} />
-            <Box component="dl" sx={{ display: 'grid', gridTemplateColumns: 'auto 1fr', columnGap: 2, rowGap: 1, m: 0 }}>
+            <Box
+              component="dl"
+              sx={{
+                display: 'grid',
+                gridTemplateColumns: 'auto 1fr',
+                columnGap: 2,
+                rowGap: 1,
+                m: 0,
+              }}
+            >
               <Typography component="dt" variant="body2" color="text.secondary">
                 samplingMode
               </Typography>

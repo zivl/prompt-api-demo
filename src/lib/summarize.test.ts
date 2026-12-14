@@ -22,7 +22,13 @@ describe('summaries for the API log', () => {
     expect(summarizePrompt('Hello   world')).toBe('"Hello world" (13 chars)')
     expect(
       summarizePrompt([
-        { role: 'user', content: [{ type: 'text', value: 'x' }, { type: 'image', value: new Blob() }] },
+        {
+          role: 'user',
+          content: [
+            { type: 'text', value: 'x' },
+            { type: 'image', value: new Blob() },
+          ],
+        },
         { role: 'assistant', content: 'Sure', prefix: true },
       ]),
     ).toBe('2 messages: user(text+image), assistant(text)[prefix]')

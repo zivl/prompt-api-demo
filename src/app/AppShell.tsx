@@ -77,12 +77,19 @@ export function AppShell({ section, children }: AppShellProps) {
         </Toolbar>
       </AppBar>
 
-      <Box component="nav" aria-label="Sections" sx={{ width: { md: DRAWER_WIDTH }, flexShrink: { md: 0 } }}>
+      <Box
+        component="nav"
+        aria-label="Sections"
+        sx={{ width: { md: DRAWER_WIDTH }, flexShrink: { md: 0 } }}
+      >
         <Drawer
           variant="temporary"
           open={mobileOpen}
           onClose={closeMobile}
-          sx={{ display: { xs: 'block', md: 'none' }, '& .MuiDrawer-paper': { width: DRAWER_WIDTH } }}
+          sx={{
+            display: { xs: 'block', md: 'none' },
+            '& .MuiDrawer-paper': { width: DRAWER_WIDTH },
+          }}
         >
           <NavList current={section} onNavigate={closeMobile} />
         </Drawer>

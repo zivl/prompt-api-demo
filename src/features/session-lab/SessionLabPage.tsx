@@ -62,11 +62,7 @@ export function SessionLabPage() {
               >
                 {clone ? 'Re-clone session' : 'Clone session'}
               </Button>
-              <Button
-                startIcon={<SaveOutlined />}
-                disabled={!original}
-                onClick={lab.save}
-              >
+              <Button startIcon={<SaveOutlined />} disabled={!original} onClick={lab.save}>
                 Save conversation
               </Button>
               <Button

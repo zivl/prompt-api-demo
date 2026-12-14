@@ -20,8 +20,8 @@ export function StatusBanner() {
     return (
       <Alert severity="warning" sx={{ mb: 3 }}>
         <AlertTitle>The Prompt API is not available in this browser</AlertTitle>
-        Demos are disabled. See <Link href="#status">Status &amp; setup</Link> for the Chrome version
-        and hardware requirements.
+        Demos are disabled. See <Link href="#status">Status &amp; setup</Link> for the Chrome
+        version and hardware requirements.
       </Alert>
     )
   }

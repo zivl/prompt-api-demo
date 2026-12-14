@@ -58,7 +58,17 @@ export function PromptApiProvider({
       usage,
       modelReady: availability === 'available' || session !== null,
     }
-  }, [model, config, updateConfig, systemPrompt, startSession, destroy, usage, availability, session])
+  }, [
+    model,
+    config,
+    updateConfig,
+    systemPrompt,
+    startSession,
+    destroy,
+    usage,
+    availability,
+    session,
+  ])
 
   return <PromptApiContext value={value}>{children}</PromptApiContext>
 }

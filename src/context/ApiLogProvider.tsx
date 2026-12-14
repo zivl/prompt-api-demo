@@ -19,16 +19,31 @@ export function ApiLogProvider({ children }: { children: ReactNode }) {
     return {
       begin(name, summary) {
         const startedAt = performance.now()
-        const id = add({ name, summary, timestamp: Date.now(), durationMs: null, outcome: 'pending' })
+        const id = add({
+          name,
+          summary,
+          timestamp: Date.now(),
+          durationMs: null,
+          outcome: 'pending',
+        })
         return (outcome, detail) => {
           const durationMs = performance.now() - startedAt
           setEntries((list) =>
-            list.map((entry) => (entry.id === id ? { ...entry, outcome, detail, durationMs } : entry)),
+            list.map((entry) =>
+              entry.id === id ? { ...entry, outcome, detail, durationMs } : entry,
+            ),
           )
         }
       },
       event(name, detail) {
-        add({ name, summary: '', detail, timestamp: Date.now(), durationMs: null, outcome: 'event' })
+        add({
+          name,
+          summary: '',
+          detail,
+          timestamp: Date.now(),
+          durationMs: null,
+          outcome: 'event',
+        })
       },
     }
   })

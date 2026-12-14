@@ -10,7 +10,8 @@ function describeExpected(list: LanguageModelExpected[]): string {
 
 export function summarizeOptions(options: SummarizableOptions = {}): string {
   const parts: string[] = []
-  if (options.expectedInputs?.length) parts.push(`inputs=${describeExpected(options.expectedInputs)}`)
+  if (options.expectedInputs?.length)
+    parts.push(`inputs=${describeExpected(options.expectedInputs)}`)
   if (options.expectedOutputs?.length)
     parts.push(`outputs=${describeExpected(options.expectedOutputs)}`)
   if (options.samplingMode) parts.push(`samplingMode=${options.samplingMode}`)
@@ -29,9 +30,7 @@ function truncate(text: string, max = 40): string {
 
 function describeMessage(message: LanguageModelMessage): string {
   const parts =
-    typeof message.content === 'string'
-      ? ['text']
-      : message.content.map((part) => part.type)
+    typeof message.content === 'string' ? ['text'] : message.content.map((part) => part.type)
   return `${message.role}(${parts.join('+')})${message.prefix ? '[prefix]' : ''}`
 }
 

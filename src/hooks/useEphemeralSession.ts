@@ -6,7 +6,10 @@ export type SessionTask<T> = (session: LanguageModel, signal: AbortSignal) => Pr
 
 export interface EphemeralSession {
   /** Creates a session, runs `task`, then destroys the session whatever happens. */
-  run: <T>(options: Omit<LanguageModelCreateOptions, 'signal' | 'monitor'>, task: SessionTask<T>) => Promise<T>
+  run: <T>(
+    options: Omit<LanguageModelCreateOptions, 'signal' | 'monitor'>,
+    task: SessionTask<T>,
+  ) => Promise<T>
   /** Aborts every running task (create or prompt). */
   abortAll: () => void
 }

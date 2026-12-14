@@ -31,6 +31,8 @@ export function FileDropzone({
 
   return (
     <Box
+      role="group"
+      aria-label={`${inputLabel} drop zone`}
       onDragOver={(event) => {
         event.preventDefault()
         if (!disabled) setDragging(true)

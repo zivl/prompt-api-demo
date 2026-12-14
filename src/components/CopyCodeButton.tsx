@@ -34,7 +34,13 @@ export function CopyCodeButton({ getCode, title = 'Equivalent JavaScript' }: Cop
       <Button size="small" startIcon={<CodeOutlined />} onClick={() => setCode(getCode())}>
         Copy equivalent code
       </Button>
-      <Dialog open={code !== null} onClose={close} maxWidth="md" fullWidth aria-labelledby={titleId}>
+      <Dialog
+        open={code !== null}
+        onClose={close}
+        maxWidth="md"
+        fullWidth
+        aria-labelledby={titleId}
+      >
         <DialogTitle id={titleId}>{title}</DialogTitle>
         <DialogContent dividers>
           <CodeBlock code={code ?? ''} label={title} maxHeight="60vh" />

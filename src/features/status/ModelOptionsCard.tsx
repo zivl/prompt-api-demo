@@ -79,8 +79,8 @@ export function ModelOptionsCard() {
 
           <div>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-              Options passed to availability() and create(). Changing them re-checks availability and
-              ends the current session.
+              Options passed to availability() and create(). Changing them re-checks availability
+              and ends the current session.
             </Typography>
             <CodeBlock code={JSON.stringify(coreOptions, null, 2)} label="Current options" />
           </div>

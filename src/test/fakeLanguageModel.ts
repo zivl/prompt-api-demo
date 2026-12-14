@@ -91,7 +91,8 @@ export function createQuotaExceededError(requested: number, contextWindow: numbe
 
 function rejectWith<T>(error: unknown): Promise<T> {
   // Under jsdom, DOMException does not inherit from Error, so check both.
-  const reason = error instanceof Error || error instanceof DOMException ? error : new Error(String(error))
+  const reason =
+    error instanceof Error || error instanceof DOMException ? error : new Error(String(error))
   return Promise.reject(reason)
 }
 
@@ -105,7 +106,7 @@ function schemaTokens(options: LanguageModelPromptOptions | undefined): number {
 }
 
 function wordChunks(response: string): string[] {
-  return response.match(/\S+\s*/g) ?? [response]
+  return response.match(/\s*\S+\s*/g) ?? [response]
 }
 
 interface SessionState {

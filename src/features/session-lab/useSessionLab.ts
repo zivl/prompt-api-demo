@@ -55,7 +55,8 @@ const NO_PANES: Panes = { original: null, clone: null }
 
 /** Words per oversized prompt: enough to exceed any window we can report, but bounded. */
 function oversizedPrompt(contextWindow: number | null): string {
-  const words = contextWindow !== null && Number.isFinite(contextWindow) ? contextWindow * 2 : 20_000
+  const words =
+    contextWindow !== null && Number.isFinite(contextWindow) ? contextWindow * 2 : 20_000
   return 'overflow '.repeat(Math.min(words, 200_000)).trim()
 }
 
@@ -120,7 +121,9 @@ export function useSessionLab(options: LanguageModelCoreOptions, systemPrompt: s
       setNotice(null)
       setWorking('creating')
       try {
-        const session = track(await createSession({ ...options, initialPrompts: prompts }, { logger }))
+        const session = track(
+          await createSession({ ...options, initialPrompts: prompts }, { logger }),
+        )
         const turns = prompts.map<LabTurn>((message) => ({
           id: createId('turn'),
           role: message.role,
@@ -210,7 +213,8 @@ export function useSessionLab(options: LanguageModelCoreOptions, systemPrompt: s
         updatePane(id, session, (p) => ({
           ...p,
           busy: false,
-          measurement: measuredTokens === undefined ? p.measurement : { text, tokens: measuredTokens },
+          measurement:
+            measuredTokens === undefined ? p.measurement : { text, tokens: measuredTokens },
           turns: [
             ...p.turns,
             { id: createId('turn'), role: 'user', text, source: 'prompt', measuredTokens },
@@ -252,7 +256,10 @@ export function useSessionLab(options: LanguageModelCoreOptions, systemPrompt: s
   const save = useCallback(() => {
     const original = panes.original
     if (!original) return
-    const messages: TextMessage[] = original.turns.map(({ role, text }) => ({ role, content: text }))
+    const messages: TextMessage[] = original.turns.map(({ role, text }) => ({
+      role,
+      content: text,
+    }))
     const result = saveConversation(messages)
     setNotice(
       result.ok
