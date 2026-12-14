@@ -13,42 +13,57 @@ import { AvailabilityChip } from '../../components/AvailabilityChip'
 import { CopyCodeButton } from '../../components/CopyCodeButton'
 import { ErrorAlert } from '../../components/ErrorAlert'
 import { usePromptApi } from '../../context/promptApiContext'
-import { multimodalSnippet } from '../../lib/codeSnippets'
-import type { MediaSelection } from '../../hooks/useMediaSelection'
-import { useMultimodalPrompt, type MediaKind } from './useMultimodalPrompt'
+import { useMediaPrompt, type MediaKind } from './useMediaPrompt'
 
-export interface MediaPromptPanelProps {
-  kind: MediaKind
+export interface MediaDemoCardProps {
   title: string
   description: ReactNode
+  /** Media types added to expectedInputs. Pass a stable array. */
+  kinds: readonly MediaKind[]
   defaultPrompt: string
-  media: MediaSelection | null
+  actionLabel: string
+  /**
+   * Builds the media parts sent after the text prompt, or null while media is
+   * missing. Called on click, so element inputs (video, canvas) send what is
+   * on screen at that moment.
+   */
+  buildParts: (() => LanguageModelMessageContent[]) | null
+  /** Plain JavaScript equivalent for the "Copy equivalent code" dialog. */
+  snippet: (input: { options: LanguageModelCoreOptions; prompt: string }) => string
   /** Media picker and preview. */
   children: ReactNode
 }
 
-export function MediaPromptPanel({
-  kind,
+/** One demo card: media input, prompt, run/stop, availability for its inputs and streamed output. */
+export function MediaDemoCard({
   title,
   description,
+  kinds,
   defaultPrompt,
-  media,
+  actionLabel,
+  buildParts,
+  snippet,
   children,
-}: MediaPromptPanelProps) {
+}: MediaDemoCardProps) {
   const { supported, modelReady } = usePromptApi()
-  const multimodal = useMultimodalPrompt(kind)
+  const media = useMediaPrompt(kinds)
   const [prompt, setPrompt] = useState(defaultPrompt)
-  const { availability, checking } = multimodal.availability
+  const { availability, checking } = media.availability
   const canRun =
     supported &&
     modelReady &&
     availability !== 'unavailable' &&
-    media !== null &&
+    buildParts !== null &&
     prompt.trim() !== '' &&
-    !multimodal.running
+    !media.running
+
+  const run = () => {
+    if (!buildParts) return
+    void media.execute([{ type: 'text', value: prompt }, ...buildParts()])
+  }
 
   return (
-    <Card component="section" aria-label={title}>
+    <Card component="section" aria-label={title} sx={{ height: '100%' }}>
       <CardContent>
         <Stack spacing={2}>
           <Stack
@@ -68,9 +83,7 @@ export function MediaPromptPanel({
                 availability={availability}
                 checking={checking}
               />
-              <CopyCodeButton
-                getCode={() => multimodalSnippet({ kind, options: multimodal.options, prompt })}
-              />
+              <CopyCodeButton getCode={() => snippet({ options: media.options, prompt })} />
             </Stack>
           </Stack>
           <Typography variant="body2" color="text.secondary">
@@ -90,36 +103,34 @@ export function MediaPromptPanel({
             <Button
               variant="contained"
               disabled={!canRun}
-              onClick={() => {
-                if (media) void multimodal.execute(prompt, media.blob)
-              }}
+              onClick={run}
               startIcon={
-                multimodal.running ? (
+                media.running ? (
                   <CircularProgress size={16} color="inherit" />
                 ) : (
                   <PlayArrowRounded />
                 )
               }
             >
-              {multimodal.running ? 'Running…' : `Ask about the ${kind}`}
+              {media.running ? 'Running…' : actionLabel}
             </Button>
-            {multimodal.running && (
+            {media.running && (
               <Button
                 variant="outlined"
                 color="error"
                 startIcon={<StopRounded />}
-                onClick={multimodal.stop}
+                onClick={media.stop}
               >
                 Stop
               </Button>
             )}
           </Stack>
 
-          {multimodal.error && <ErrorAlert error={multimodal.error} />}
+          {media.error && <ErrorAlert error={media.error} />}
           <Box
+            role="region"
             aria-live="polite"
             aria-label={`${title} response`}
-            role="region"
             sx={{
               minHeight: 64,
               p: 2,
@@ -128,12 +139,9 @@ export function MediaPromptPanel({
               whiteSpace: 'pre-wrap',
             }}
           >
-            <Typography
-              variant="body2"
-              color={multimodal.output ? 'text.primary' : 'text.secondary'}
-            >
-              {multimodal.output || 'The response appears here.'}
-              {multimodal.stopped && ' (stopped)'}
+            <Typography variant="body2" color={media.output ? 'text.primary' : 'text.secondary'}>
+              {media.output || 'The response appears here.'}
+              {media.stopped && ' (stopped)'}
             </Typography>
           </Box>
         </Stack>

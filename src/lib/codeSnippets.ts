@@ -111,33 +111,40 @@ console.log(JSON.parse(result));
 session.destroy();`
 }
 
-export interface MultimodalSnippetInput {
-  kind: 'image' | 'audio'
+export interface MediaPromptSnippetInput {
   options: LanguageModelCoreOptions
   prompt: string
+  /** Statements that obtain the media. */
+  setup: string
+  /** JavaScript expressions for the content parts after the text prompt. */
+  parts: string[]
 }
 
-export function multimodalSnippet({ kind, options, prompt }: MultimodalSnippetInput): string {
-  const source =
-    kind === 'image'
-      ? 'const media = fileInput.files[0]; // a Blob (File); <img>, <canvas>, ImageBitmap also work'
-      : 'const media = recordedBlob; // a Blob or ArrayBuffer (audio needs a GPU)'
+/** One streamed user message with a text part followed by media parts. */
+export function mediaPromptSnippet({
+  options,
+  prompt,
+  setup,
+  parts,
+}: MediaPromptSnippetInput): string {
+  const content = [`{ type: 'text', value: ${quote(prompt)} }`, ...parts]
+    .map((part) => `        ${part},`)
+    .join('\n')
   return `${FEATURE_DETECT}
 
 const options = ${json(options)};
 if ((await LanguageModel.availability(options)) === 'unavailable') {
-  throw new Error('${kind} input is not supported on this device.');
+  throw new Error('These inputs are not supported on this device.');
 }
 
-${source}
+${setup.trim()}
 const session = await LanguageModel.create(options);
 try {
   const stream = session.promptStreaming([
     {
       role: 'user',
       content: [
-        { type: 'text', value: ${quote(prompt)} },
-        { type: '${kind}', value: media },
+${content}
       ],
     },
   ]);
@@ -147,6 +154,84 @@ try {
   else throw error;
 } finally {
   session.destroy();
+}`
+}
+
+export interface MultimodalSnippetInput {
+  kind: 'image' | 'audio'
+  options: LanguageModelCoreOptions
+  prompt: string
+}
+
+export function multimodalSnippet({ kind, options, prompt }: MultimodalSnippetInput): string {
+  return mediaPromptSnippet({
+    options,
+    prompt,
+    setup:
+      kind === 'image'
+        ? 'const media = fileInput.files[0]; // a Blob (File); <img>, <canvas>, ImageBitmap also work'
+        : 'const media = recordedBlob; // a Blob or ArrayBuffer (audio needs a GPU)',
+    parts: [`{ type: '${kind}', value: media }`],
+  })
+}
+
+export interface VoiceSnippetInput {
+  options: LanguageModelCoreOptions
+  systemPrompt: string
+  lang: string
+}
+
+/** Record a voice message, send it as audio, and read the streamed reply aloud. */
+export function voiceAssistantSnippet({ options, systemPrompt, lang }: VoiceSnippetInput): string {
+  return `${FEATURE_DETECT}
+
+const session = await LanguageModel.create({
+  ...${json(options)},
+  initialPrompts: [{ role: 'system', content: ${quote(systemPrompt)} }],
+});
+
+// Record a voice message (audio input needs a GPU).
+const mic = await navigator.mediaDevices.getUserMedia({ audio: true });
+const recorder = new MediaRecorder(mic);
+const chunks = [];
+recorder.ondataavailable = (event) => chunks.push(event.data);
+recorder.start();
+await new Promise((resolve) => {
+  stopButton.onclick = () => {
+    recorder.onstop = resolve;
+    recorder.stop();
+  };
+});
+mic.getTracks().forEach((track) => track.stop());
+const voiceMessage = new Blob(chunks, { type: recorder.mimeType });
+
+// Send it, and speak each finished sentence while the reply streams in.
+let reply = '';
+let spoken = 0;
+const stream = session.promptStreaming([
+  {
+    role: 'user',
+    content: [
+      { type: 'text', value: 'Voice message:' },
+      { type: 'audio', value: voiceMessage },
+    ],
+  },
+]);
+for await (const chunk of stream) {
+  reply += chunk;
+  const end = Math.max(reply.lastIndexOf('. '), reply.lastIndexOf('? '), reply.lastIndexOf('! '));
+  if (end >= spoken) {
+    speak(reply.slice(spoken, end + 1));
+    spoken = end + 2;
+  }
+}
+speak(reply.slice(spoken));
+
+function speak(text) {
+  if (!text.trim()) return;
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = ${quote(lang)};
+  speechSynthesis.speak(utterance);
 }`
 }
 

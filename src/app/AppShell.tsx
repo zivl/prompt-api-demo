@@ -8,9 +8,10 @@ import List from '@mui/material/List'
 import ListItemButton from '@mui/material/ListItemButton'
 import ListItemIcon from '@mui/material/ListItemIcon'
 import ListItemText from '@mui/material/ListItemText'
+import ListSubheader from '@mui/material/ListSubheader'
 import Toolbar from '@mui/material/Toolbar'
 import Typography from '@mui/material/Typography'
-import { useState, type ReactNode } from 'react'
+import { Fragment, useState, type ReactNode } from 'react'
 import { ThemeToggle } from '../theme/ThemeToggle'
 import { SECTIONS, type SectionId } from './sections'
 
@@ -26,20 +27,27 @@ function NavList({ current, onNavigate }: NavListProps) {
     <>
       <Toolbar />
       <List>
-        {SECTIONS.map(({ id, label, icon: Icon }) => (
-          <ListItemButton
-            key={id}
-            component="a"
-            href={`#${id}`}
-            selected={id === current}
-            aria-current={id === current ? 'page' : undefined}
-            onClick={onNavigate}
-          >
-            <ListItemIcon>
-              <Icon />
-            </ListItemIcon>
-            <ListItemText primary={label} />
-          </ListItemButton>
+        {SECTIONS.map(({ id, label, icon: Icon, group }, index) => (
+          <Fragment key={id}>
+            {group && SECTIONS[index - 1]?.group !== group && (
+              <ListSubheader disableSticky sx={{ lineHeight: 2.5, bgcolor: 'transparent' }}>
+                {group}
+              </ListSubheader>
+            )}
+            <ListItemButton
+              component="a"
+              href={`#${id}`}
+              selected={id === current}
+              aria-current={id === current ? 'page' : undefined}
+              onClick={onNavigate}
+              sx={group ? { pl: 3 } : undefined}
+            >
+              <ListItemIcon>
+                <Icon />
+              </ListItemIcon>
+              <ListItemText primary={label} />
+            </ListItemButton>
+          </Fragment>
         ))}
       </List>
     </>

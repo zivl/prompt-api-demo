@@ -34,6 +34,19 @@ describe('usePromptStream', () => {
     expect(result.current.isStreaming).toBe(false)
   })
 
+  it('reports the text so far to onText after every chunk', async () => {
+    const fake = installFakeLanguageModel({ respond: () => 'alpha beta gamma' })
+    const session = await fake.LanguageModel.create()
+    const { result } = renderHook(() => usePromptStream())
+    const onText = vi.fn()
+    await act(() => result.current.start(session, 'hi', {}, onText))
+    expect(onText.mock.calls.map(([text]) => text as string)).toEqual([
+      'alpha ',
+      'alpha beta ',
+      'alpha beta gamma',
+    ])
+  })
+
   it('stops through the AbortController and keeps the partial text', async () => {
     const { fake, session, result } = await setup()
     let pending: Promise<StreamResult> = Promise.resolve({ status: 'done', text: '', error: null })

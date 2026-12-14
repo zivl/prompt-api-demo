@@ -1,9 +1,10 @@
 import { useSyncExternalStore } from 'react'
-import { DEFAULT_SECTION, isSectionId, type SectionId } from './sections'
+import { DEFAULT_SECTION, isSectionId, SECTION_ALIASES, type SectionId } from './sections'
 
 function readSection(): SectionId {
   const id = window.location.hash.replace(/^#/, '')
-  return isSectionId(id) ? id : DEFAULT_SECTION
+  if (isSectionId(id)) return id
+  return SECTION_ALIASES[id] ?? DEFAULT_SECTION
 }
 
 function subscribe(onChange: () => void): () => void {

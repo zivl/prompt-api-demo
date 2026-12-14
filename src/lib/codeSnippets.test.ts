@@ -2,9 +2,11 @@ import {
   availabilitySnippet,
   chatSnippet,
   createSessionSnippet,
+  mediaPromptSnippet,
   multimodalSnippet,
   sessionLabSnippet,
   structuredSnippet,
+  voiceAssistantSnippet,
 } from './codeSnippets'
 
 const options: LanguageModelCoreOptions = {
@@ -41,6 +43,19 @@ describe('code snippets', () => {
       multimodalSnippet({ kind: 'image', options, prompt: 'Describe this image.' }),
       multimodalSnippet({ kind: 'audio', options, prompt: 'Transcribe.' }),
       sessionLabSnippet(options, 'Be brief.'),
+      mediaPromptSnippet({
+        options,
+        prompt: 'Compare A and B.',
+        setup: 'const [a, b] = files;',
+        parts: ["{ type: 'image', value: a }", "{ type: 'image', value: b }"],
+      }),
+      mediaPromptSnippet({
+        options,
+        prompt: 'Summarize.',
+        setup: 'const frameParts = [];',
+        parts: ['...frameParts'],
+      }),
+      voiceAssistantSnippet({ options, systemPrompt: "Talk like a 'pirate'.", lang: 'en' }),
     ]
     snippets.forEach(expectValidJavaScript)
   })

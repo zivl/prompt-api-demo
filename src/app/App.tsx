@@ -17,9 +17,9 @@ const PAGES: Record<SectionId, ComponentType> = {
       default: m.StructuredOutputPage,
     })),
   ),
-  multimodal: lazy(() =>
-    import('../features/multimodal/MultimodalPage').then((m) => ({ default: m.MultimodalPage })),
-  ),
+  image: lazy(() => import('../features/image/ImagePage').then((m) => ({ default: m.ImagePage }))),
+  video: lazy(() => import('../features/video/VideoPage').then((m) => ({ default: m.VideoPage }))),
+  voice: lazy(() => import('../features/voice/VoicePage').then((m) => ({ default: m.VoicePage }))),
   'session-lab': lazy(() =>
     import('../features/session-lab/SessionLabPage').then((m) => ({ default: m.SessionLabPage })),
   ),

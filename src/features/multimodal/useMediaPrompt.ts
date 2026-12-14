@@ -8,26 +8,19 @@ import { usePromptStream } from '../../hooks/usePromptStream'
 
 export type MediaKind = 'image' | 'audio'
 
-export function buildMediaPrompt(
-  kind: MediaKind,
-  text: string,
-  media: Blob,
-): LanguageModelMessage[] {
-  const part: LanguageModelMessageContent =
-    kind === 'image' ? { type: 'image', value: media } : { type: 'audio', value: media }
-  return [{ role: 'user', content: [{ type: 'text', value: text }, part] }]
-}
+export const IMAGE_INPUT: readonly MediaKind[] = ['image']
+export const AUDIO_INPUT: readonly MediaKind[] = ['audio']
 
 /**
- * Streams a text + image/audio prompt on a short-lived session whose
- * expectedInputs include the media type, after checking availability() with
- * the same options.
+ * Streams one user message with text and media parts on a short-lived session.
+ * expectedInputs include the media kinds, and availability() is checked with
+ * the same options. Pass a stable `kinds` array (e.g. IMAGE_INPUT).
  */
-export function useMultimodalPrompt(kind: MediaKind) {
+export function useMediaPrompt(kinds: readonly MediaKind[]) {
   const { supported, config, samplingModeSupported } = usePromptApi()
   const options = useMemo(
-    () => buildCoreOptions({ ...config, inputs: ['text', kind] }, samplingModeSupported),
-    [config, kind, samplingModeSupported],
+    () => buildCoreOptions({ ...config, inputs: ['text', ...kinds] }, samplingModeSupported),
+    [config, kinds, samplingModeSupported],
   )
   const availability = useAvailability(options, supported)
   const stream = usePromptStream()
@@ -37,19 +30,19 @@ export function useMultimodalPrompt(kind: MediaKind) {
   const [createError, setCreateError] = useState<PromptApiErrorInfo | null>(null)
 
   const execute = useCallback(
-    async (text: string, media: Blob) => {
+    async (content: LanguageModelMessageContent[]) => {
       setCreateError(null)
       resetStream()
       setRunning(true)
       try {
-        await run(options, (session) => start(session, buildMediaPrompt(kind, text, media)))
+        await run(options, (session) => start(session, [{ role: 'user', content }]))
       } catch (error) {
         if (!isAbortError(error)) setCreateError(mapPromptApiError(error))
       } finally {
         setRunning(false)
       }
     },
-    [run, start, resetStream, options, kind],
+    [run, start, resetStream, options],
   )
 
   const stop = useCallback(() => {

@@ -51,6 +51,21 @@ describe('App', () => {
     expect(screen.queryByRole('heading', { name: 'Status & setup' })).not.toBeInTheDocument()
   })
 
+  it('groups the media demos under Multimodal and keeps old #multimodal links working', async () => {
+    installFakeLanguageModel()
+    window.location.hash = '#multimodal'
+    renderWithProviders(<App />)
+    const nav = screen.getAllByRole('navigation')[0] as HTMLElement
+    expect(within(nav).getByText('Multimodal')).toBeInTheDocument()
+    for (const name of ['Image', 'Video', 'Voice']) {
+      expect(within(nav).getByRole('link', { name })).toHaveAttribute(
+        'href',
+        `#${name.toLowerCase()}`,
+      )
+    }
+    expect(await screen.findByRole('heading', { name: 'Image', level: 1 })).toBeVisible()
+  })
+
   it('logs API calls in the collapsible API log', async () => {
     installFakeLanguageModel({ availability: 'downloadable' })
     const { user } = renderWithProviders(<App />)

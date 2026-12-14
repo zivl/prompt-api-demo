@@ -1,7 +1,6 @@
 import FiberManualRecordRounded from '@mui/icons-material/FiberManualRecordRounded'
 import StopRounded from '@mui/icons-material/StopRounded'
 import Alert from '@mui/material/Alert'
-import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Grid from '@mui/material/Grid'
 import Stack from '@mui/material/Stack'
@@ -11,59 +10,14 @@ import { DemoNotice } from '../../components/DemoNotice'
 import { FileDropzone } from '../../components/FileDropzone'
 import { PageHeader } from '../../components/PageHeader'
 import { usePromptApi } from '../../context/promptApiContext'
+import { useAudioRecorder } from '../../hooks/useAudioRecorder'
 import { useMediaSelection } from '../../hooks/useMediaSelection'
-import { MediaPromptPanel } from './MediaPromptPanel'
-import { useAudioRecorder } from './useAudioRecorder'
+import { multimodalSnippet } from '../../lib/codeSnippets'
+import { MediaDemoCard } from '../multimodal/MediaDemoCard'
+import { AUDIO_INPUT } from '../multimodal/useMediaPrompt'
+import { VoiceAssistantCard } from './VoiceAssistantCard'
 
-function ImagePanel({ disabled }: { disabled: boolean }) {
-  const [image, selectImage] = useMediaSelection()
-  const [fileError, setFileError] = useState<string | null>(null)
-
-  const onFile = (file: File) => {
-    if (!file.type.startsWith('image/')) {
-      setFileError(`"${file.name}" is not an image. Choose a PNG, JPEG, WebP or GIF file.`)
-      return
-    }
-    setFileError(null)
-    selectImage(file, file.name)
-  }
-
-  return (
-    <MediaPromptPanel
-      kind="image"
-      title="Image"
-      description="The image is sent as a Blob in a typed content part: { type: 'image', value: file }."
-      defaultPrompt="Describe this image."
-      media={image}
-    >
-      <FileDropzone
-        accept="image/*"
-        buttonLabel="Choose image"
-        inputLabel="Image file"
-        hint="Drop an image here, or"
-        disabled={disabled}
-        onFile={onFile}
-      />
-      {fileError && <Alert severity="warning">{fileError}</Alert>}
-      {image && (
-        <Box
-          component="img"
-          src={image.url}
-          alt={`Preview of ${image.name}`}
-          sx={{
-            maxWidth: '100%',
-            maxHeight: 280,
-            objectFit: 'contain',
-            borderRadius: 1,
-            alignSelf: 'center',
-          }}
-        />
-      )}
-    </MediaPromptPanel>
-  )
-}
-
-function AudioPanel({ disabled }: { disabled: boolean }) {
+function TranscribeCard({ disabled }: { disabled: boolean }) {
   const [audio, selectAudio] = useMediaSelection()
   const recorder = useAudioRecorder()
   const [fileError, setFileError] = useState<string | null>(null)
@@ -78,17 +32,15 @@ function AudioPanel({ disabled }: { disabled: boolean }) {
   }
 
   return (
-    <MediaPromptPanel
-      kind="audio"
-      title="Audio"
+    <MediaDemoCard
+      title="Transcribe audio"
       description="Audio is sent as a Blob ({ type: 'audio', value: blob }). ArrayBuffer and AudioBuffer also work."
+      kinds={AUDIO_INPUT}
       defaultPrompt="Transcribe this audio, then summarize it in one sentence."
-      media={audio}
+      actionLabel="Ask about the audio"
+      buildParts={audio ? () => [{ type: 'audio', value: audio.blob }] : null}
+      snippet={({ options, prompt }) => multimodalSnippet({ kind: 'audio', options, prompt })}
     >
-      <Alert severity="info">
-        Audio input requires a GPU with more than 4 GB of VRAM. On CPU-only devices availability()
-        reports “unavailable” for audio.
-      </Alert>
       <FileDropzone
         accept="audio/*"
         buttonLabel="Choose audio file"
@@ -113,7 +65,9 @@ function AudioPanel({ disabled }: { disabled: boolean }) {
               startIcon={<FiberManualRecordRounded color="error" />}
               disabled={disabled || !recorder.supported || recorder.status === 'requesting'}
               onClick={() =>
-                void recorder.start((blob) => selectAudio(blob, 'microphone recording'))
+                void recorder.start((recording) =>
+                  selectAudio(recording.blob, 'microphone recording'),
+                )
               }
             >
               Record from microphone
@@ -142,27 +96,32 @@ function AudioPanel({ disabled }: { disabled: boolean }) {
           style={{ width: '100%' }}
         />
       )}
-    </MediaPromptPanel>
+    </MediaDemoCard>
   )
 }
 
-export function MultimodalPage() {
-  const { supported } = usePromptApi()
-
+export function VoicePage() {
+  const { supported, config } = usePromptApi()
   return (
     <>
       <PageHeader
-        id="multimodal"
-        title="Multimodal"
-        description="Prompt with an image or audio clip alongside text. Each panel checks availability() with expectedInputs that include its media type."
+        id="voice"
+        title="Voice"
+        description="Prompt with speech. Both demos use expectedInputs that include audio, and check availability() with those options."
       />
       <DemoNotice />
+      <Alert severity="info" sx={{ mb: 3 }}>
+        Audio input requires a GPU with more than 4 GB of VRAM. On CPU-only devices availability()
+        reports “unavailable” for audio. Reading replies aloud uses the browser’s speechSynthesis,
+        which is separate from the Prompt API.
+      </Alert>
       <Grid container spacing={3}>
-        <Grid size={{ xs: 12, lg: 6 }}>
-          <ImagePanel disabled={!supported} />
+        <Grid size={{ xs: 12, lg: 7 }}>
+          {/* A new model configuration starts a fresh conversation (and destroys the old session). */}
+          <VoiceAssistantCard key={JSON.stringify(config)} />
         </Grid>
-        <Grid size={{ xs: 12, lg: 6 }}>
-          <AudioPanel disabled={!supported} />
+        <Grid size={{ xs: 12, lg: 5 }}>
+          <TranscribeCard disabled={!supported} />
         </Grid>
       </Grid>
     </>

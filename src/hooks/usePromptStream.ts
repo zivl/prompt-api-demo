@@ -19,11 +19,15 @@ interface StreamState {
 
 export interface PromptStream extends StreamState {
   isStreaming: boolean
-  /** Streams a prompt, updating `text` as chunks arrive. Resolves when the stream ends. */
+  /**
+   * Streams a prompt, updating `text` as chunks arrive. Resolves when the stream ends.
+   * `onText` receives the text so far after every chunk (e.g. to speak finished sentences).
+   */
   start: (
     session: LanguageModel,
     input: LanguageModelPrompt,
     options?: Omit<LanguageModelPromptOptions, 'signal'>,
+    onText?: (textSoFar: string) => void,
   ) => Promise<StreamResult>
   /** Aborts the current stream through its AbortController. */
   stop: () => void
@@ -43,7 +47,7 @@ export function usePromptStream(): PromptStream {
   }, [])
 
   const start = useCallback<PromptStream['start']>(
-    async (session, input, options = {}) => {
+    async (session, input, options = {}, onText) => {
       controllerRef.current?.abort()
       const controller = new AbortController()
       controllerRef.current = controller
@@ -61,6 +65,7 @@ export function usePromptStream(): PromptStream {
         )) {
           text += chunk
           if (isCurrent()) setState({ status: 'streaming', text, error: null })
+          onText?.(text)
         }
         result = { status: 'done', text, error: null }
       } catch (error) {

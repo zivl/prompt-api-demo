@@ -1,7 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { getErrorName } from '../../api/errors'
+import { getErrorName } from '../api/errors'
 
 export type RecorderStatus = 'idle' | 'requesting' | 'recording'
+
+export interface Recording {
+  blob: Blob
+  durationMs: number
+}
+
+export interface StartRecordingOptions {
+  /** Stops automatically after this long, to keep audio prompts small. */
+  maxDurationMs?: number
+}
 
 function isRecordingSupported(): boolean {
   return (
@@ -15,11 +25,15 @@ function isRecordingSupported(): boolean {
 export function useAudioRecorder() {
   const [supported] = useState(isRecordingSupported)
   const [status, setStatus] = useState<RecorderStatus>('idle')
+  const [elapsedMs, setElapsedMs] = useState(0)
   const [error, setError] = useState<string | null>(null)
   const recorderRef = useRef<MediaRecorder | null>(null)
   const streamRef = useRef<MediaStream | null>(null)
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
-  const releaseStream = useCallback(() => {
+  const releaseResources = useCallback(() => {
+    if (timerRef.current !== null) clearInterval(timerRef.current)
+    timerRef.current = null
     streamRef.current?.getTracks().forEach((track) => track.stop())
     streamRef.current = null
   }, [])
@@ -33,36 +47,53 @@ export function useAudioRecorder() {
         recorder.onstop = null
         if (recorder.state !== 'inactive') recorder.stop()
       }
-      releaseStream()
+      releaseResources()
     }
-  }, [releaseStream])
+  }, [releaseResources])
+
+  const stop = useCallback(() => {
+    if (recorderRef.current?.state === 'recording') recorderRef.current.stop()
+  }, [])
 
   const start = useCallback(
-    async (onRecorded: (blob: Blob) => void) => {
+    async (
+      onRecorded: (recording: Recording) => void,
+      { maxDurationMs }: StartRecordingOptions = {},
+    ) => {
       if (!supported || recorderRef.current) return
       setError(null)
+      setElapsedMs(0)
       setStatus('requesting')
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
         streamRef.current = stream
         const recorder = new MediaRecorder(stream)
         const chunks: Blob[] = []
+        const startedAt = Date.now()
         recorder.ondataavailable = (event) => {
           if (event.data.size > 0) chunks.push(event.data)
         }
         recorder.onstop = () => {
           recorderRef.current = null
-          releaseStream()
+          releaseResources()
           setStatus('idle')
           if (chunks.length > 0) {
-            onRecorded(new Blob(chunks, { type: recorder.mimeType || 'audio/webm' }))
+            onRecorded({
+              blob: new Blob(chunks, { type: recorder.mimeType || 'audio/webm' }),
+              durationMs: Date.now() - startedAt,
+            })
           }
         }
         recorderRef.current = recorder
         recorder.start()
         setStatus('recording')
+        timerRef.current = setInterval(() => {
+          const elapsed = Date.now() - startedAt
+          setElapsedMs(elapsed)
+          if (maxDurationMs !== undefined && elapsed >= maxDurationMs) stop()
+        }, 250)
       } catch (startError) {
-        releaseStream()
+        releaseResources()
         setStatus('idle')
         setError(
           getErrorName(startError) === 'NotAllowedError'
@@ -71,12 +102,8 @@ export function useAudioRecorder() {
         )
       }
     },
-    [supported, releaseStream],
+    [supported, releaseResources, stop],
   )
 
-  const stop = useCallback(() => {
-    if (recorderRef.current?.state === 'recording') recorderRef.current.stop()
-  }, [])
-
-  return { supported, status, error, start, stop }
+  return { supported, status, elapsedMs, error, start, stop }
 }
