@@ -4,6 +4,7 @@ import ImageOutlined from '@mui/icons-material/ImageOutlined'
 import MicNoneOutlined from '@mui/icons-material/MicNoneOutlined'
 import VideocamOutlined from '@mui/icons-material/VideocamOutlined'
 import ScienceOutlined from '@mui/icons-material/ScienceOutlined'
+import SpellcheckOutlined from '@mui/icons-material/SpellcheckOutlined'
 import TuneOutlined from '@mui/icons-material/TuneOutlined'
 import type SvgIcon from '@mui/material/SvgIcon'
 
@@ -11,6 +12,7 @@ export const SECTION_IDS = [
   'status',
   'chat',
   'structured',
+  'text-tools',
   'image',
   'video',
   'voice',
@@ -31,6 +33,7 @@ export const SECTIONS: readonly SectionMeta[] = [
   { id: 'status', label: 'Status & setup', icon: TuneOutlined },
   { id: 'chat', label: 'Chat', icon: ChatOutlined },
   { id: 'structured', label: 'Structured output', icon: DataObjectOutlined },
+  { id: 'text-tools', label: 'Text tools', icon: SpellcheckOutlined },
   { id: 'image', label: 'Image', icon: ImageOutlined, group: 'Multimodal' },
   { id: 'video', label: 'Video', icon: VideocamOutlined, group: 'Multimodal' },
   { id: 'voice', label: 'Voice', icon: MicNoneOutlined, group: 'Multimodal' },

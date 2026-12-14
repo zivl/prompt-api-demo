@@ -3,6 +3,7 @@ import {
   chatSnippet,
   createSessionSnippet,
   mediaPromptSnippet,
+  oneShotStreamSnippet,
   multimodalSnippet,
   sessionLabSnippet,
   structuredSnippet,
@@ -55,6 +56,7 @@ describe('code snippets', () => {
         setup: 'const frameParts = [];',
         parts: ['...frameParts'],
       }),
+      oneShotStreamSnippet({ options, systemPrompt: 'Identify JSON.', prompt: '{"a": `1`}' }),
       voiceAssistantSnippet({ options, systemPrompt: "Talk like a 'pirate'.", lang: 'en' }),
     ]
     snippets.forEach(expectValidJavaScript)

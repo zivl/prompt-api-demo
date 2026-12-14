@@ -8,16 +8,17 @@ Built with React 19, TypeScript (strict), Vite and Material UI. Tests use Vitest
 
 ## What it demonstrates
 
-| Section               | API surface                                                                                                                                                                                                                       |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status & setup**    | `'LanguageModel' in self`, `LanguageModel.availability(options)` (re-run on every option change), `LanguageModel.create()` with a `monitor` for `downloadprogress`, `contextUsage / contextWindow`, `samplingMode`, `destroy()`   |
-| **Chat**              | `promptStreaming()` with live chunks, Stop through an `AbortController`, system prompt via `initialPrompts`, prefill with a trailing `{ role: 'assistant', prefix: true }` message, `samplingMode` (feature-detected)             |
-| **Structured output** | `prompt()` with `responseConstraint` (JSON Schema presets you can edit), `omitResponseConstraintInput`, raw and `JSON.parse` result                                                                                               |
-| **Image**             | Describe an upload (drag and drop or picker), compare two images in one message with text labels, and guess a sketch by sending the `<canvas>` element itself. `expectedInputs` include `image`; `NotSupportedError` is explained |
-| **Video**             | Ask about the current frame of a video file or the live camera by sending the `HTMLVideoElement`, and summarize a clip from evenly sampled frames sent in order with timestamps                                                   |
-| **Voice**             | A spoken, multi-turn assistant: each recording is an `audio` part on one session, and the streamed reply is read aloud sentence by sentence with `speechSynthesis`. Plus transcription of an uploaded or recorded clip            |
-| **Session lab**       | `append()`, `clone()` with side-by-side independent chats, `measureContextUsage()` before sending, the `contextoverflow` event, `QuotaExceededError` (`requested` vs `contextWindow`), save and restore via `initialPrompts`      |
-| **API & event log**   | Every call: name, options summary, duration, outcome. Each demo has **Copy equivalent code**                                                                                                                                      |
+| Section               | API surface                                                                                                                                                                                                                                            |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Status & setup**    | `'LanguageModel' in self`, `LanguageModel.availability(options)` (re-run on every option change), `LanguageModel.create()` with a `monitor` for `downloadprogress`, `contextUsage / contextWindow`, `samplingMode`, `destroy()`                        |
+| **Chat**              | `promptStreaming()` with live chunks, Stop through an `AbortController`, system prompt via `initialPrompts`, prefill with a trailing `{ role: 'assistant', prefix: true }` message, `samplingMode` (feature-detected)                                  |
+| **Structured output** | `prompt()` with `responseConstraint` (JSON Schema presets you can edit), `omitResponseConstraintInput`, raw and `JSON.parse` result                                                                                                                    |
+| **Text tools**        | A spell checker built on `responseConstraint` (corrected text plus a list of corrections, shown as a word diff), and a best-effort explainer for pasted JSON: valid JSON is minified, invalid or oversized JSON is still sent with a note to the model |
+| **Image**             | Describe an upload (drag and drop or picker), compare two images in one message with text labels, and guess a sketch by sending the `<canvas>` element itself. `expectedInputs` include `image`; `NotSupportedError` is explained                      |
+| **Video**             | Ask about the current frame of a video file or the live camera by sending the `HTMLVideoElement`, and summarize a clip from evenly sampled frames sent in order with timestamps                                                                        |
+| **Voice**             | A spoken, multi-turn assistant: each recording is an `audio` part on one session, and the streamed reply is read aloud sentence by sentence with `speechSynthesis`. Plus transcription of an uploaded or recorded clip                                 |
+| **Session lab**       | `append()`, `clone()` with side-by-side independent chats, `measureContextUsage()` before sending, the `contextoverflow` event, `QuotaExceededError` (`requested` vs `contextWindow`), save and restore via `initialPrompts`                           |
+| **API & event log**   | Every call: name, options summary, duration, outcome. Each demo has **Copy equivalent code**                                                                                                                                                           |
 
 A status banner at the top of every page always shows availability, the session state, context
 usage and download progress. If the API is missing, the app explains the requirements and disables
@@ -87,7 +88,8 @@ error injection.
   teardown on option change and unmount, StrictMode), `usePromptStream` (chunks, Stop, errors,
   unmount), `useContextUsage` (updates and `contextoverflow`), `useEphemeralSession`.
 - **Components**: unsupported browser, download progress flow, streaming chat with Stop, prefill,
-  structured output (invalid schema blocked, parsed result), image upload, drop, comparison and
+  structured output (invalid schema blocked, parsed result), spell checker (schema, diff, apply,
+  wrong-shape response, length limit), JSON explainer (minified payload, invalid JSON), image upload, drop, comparison and
   sketch, video frame and camera prompts, clip frame sampling, the voice assistant (audio parts on
   one session, sentence-by-sentence speech, interruption, cleanup), transcription and recording,
   session lab clone independence, quota error and save/restore, theme toggle, API log.
@@ -110,6 +112,7 @@ src/
     status/               Status & setup page
     chat/                 streaming chat
     structured/           responseConstraint presets and results
+    text-tools/           spell checker, JSON explainer
     multimodal/           shared media demo card and short-lived media prompt hook
     image/                describe, compare, sketch pad
     video/                current frame (file or camera), clip summary from sampled frames
@@ -124,7 +127,7 @@ src/
 Design notes:
 
 - **Sessions.** The chat uses the main session, which lives in `PromptApiProvider` and is shown in
-  the banner. Structured output and the image, video and transcription demos create a short-lived
+  the banner. Structured output, the text tools and the image, video and transcription demos create a short-lived
   session per run and destroy it afterwards. The voice assistant and the session lab own their own
   sessions. Every session is destroyed, and pending calls aborted, when its options change or its
   owner unmounts. Cameras and microphones are released the same way.

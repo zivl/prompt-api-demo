@@ -111,6 +111,32 @@ console.log(JSON.parse(result));
 session.destroy();`
 }
 
+export interface OneShotStreamSnippetInput {
+  options: LanguageModelCoreOptions
+  systemPrompt: string
+  prompt: string
+}
+
+/** A short-lived session with a system prompt that streams one reply. */
+export function oneShotStreamSnippet({
+  options,
+  systemPrompt,
+  prompt,
+}: OneShotStreamSnippetInput): string {
+  return `${FEATURE_DETECT}
+
+const session = await LanguageModel.create({
+  ...${json(options)},
+  initialPrompts: [{ role: 'system', content: ${quote(systemPrompt)} }],
+});
+try {
+  const stream = session.promptStreaming(${quote(prompt)});
+  for await (const chunk of stream) output.textContent += chunk;
+} finally {
+  session.destroy();
+}`
+}
+
 export interface MediaPromptSnippetInput {
   options: LanguageModelCoreOptions
   prompt: string

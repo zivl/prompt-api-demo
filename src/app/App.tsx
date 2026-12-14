@@ -17,6 +17,9 @@ const PAGES: Record<SectionId, ComponentType> = {
       default: m.StructuredOutputPage,
     })),
   ),
+  'text-tools': lazy(() =>
+    import('../features/text-tools/TextToolsPage').then((m) => ({ default: m.TextToolsPage })),
+  ),
   image: lazy(() => import('../features/image/ImagePage').then((m) => ({ default: m.ImagePage }))),
   video: lazy(() => import('../features/video/VideoPage').then((m) => ({ default: m.VideoPage }))),
   voice: lazy(() => import('../features/voice/VoicePage').then((m) => ({ default: m.VoicePage }))),
