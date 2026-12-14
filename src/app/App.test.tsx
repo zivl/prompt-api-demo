@@ -41,7 +41,9 @@ describe('App', () => {
     )
 
     await user.click(screen.getByRole('link', { name: 'Structured output' }))
-    expect(await screen.findByRole('heading', { name: 'Structured output' })).toBeVisible()
+    const heading = await screen.findByRole('heading', { name: 'Structured output' })
+    expect(heading).toBeVisible()
+    await vi.waitFor(() => expect(heading).toHaveFocus())
     expect(screen.getByRole('link', { name: 'Structured output' })).toHaveAttribute(
       'aria-current',
       'page',

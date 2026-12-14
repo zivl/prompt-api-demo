@@ -25,6 +25,21 @@ const PAGES: Record<SectionId, ComponentType> = {
   ),
 }
 
+/** Focuses an element now, or as soon as it is rendered (lazy pages mount later). */
+function focusWhenAvailable(elementId: string): () => void {
+  const tryFocus = () => {
+    const element = document.getElementById(elementId)
+    element?.focus()
+    return element !== null
+  }
+  if (tryFocus()) return () => undefined
+  const observer = new MutationObserver(() => {
+    if (tryFocus()) observer.disconnect()
+  })
+  observer.observe(document.body, { childList: true, subtree: true })
+  return () => observer.disconnect()
+}
+
 function PageFallback() {
   return (
     <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
@@ -45,7 +60,7 @@ export function App() {
   useEffect(() => {
     if (previousSection.current === section) return
     previousSection.current = section
-    document.getElementById(`${section}-title`)?.focus()
+    return focusWhenAvailable(`${section}-title`)
   }, [section])
 
   return (
