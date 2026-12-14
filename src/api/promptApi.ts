@@ -19,6 +19,10 @@ export const SAMPLING_MODES = [
   'most-creative',
 ] as const satisfies readonly LanguageModelSamplingMode[]
 
+export function isSamplingMode(value: string): value is LanguageModelSamplingMode {
+  return (SAMPLING_MODES as readonly string[]).includes(value)
+}
+
 export const LANGUAGES = [
   { code: 'en', label: 'English' },
   { code: 'ja', label: 'Japanese' },
@@ -28,6 +32,10 @@ export const LANGUAGES = [
 ] as const
 
 export type LanguageCode = (typeof LANGUAGES)[number]['code']
+
+export function isLanguageCode(value: string): value is LanguageCode {
+  return LANGUAGES.some((language) => language.code === value)
+}
 
 export const INPUT_TYPES = ['text', 'image', 'audio'] as const satisfies readonly LanguageModelMessageType[]
 

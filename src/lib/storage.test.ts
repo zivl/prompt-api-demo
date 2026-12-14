@@ -23,10 +23,14 @@ describe('conversation storage', () => {
   })
 
   it('rejects malformed data', () => {
+    const errorOf = () => {
+      const result = loadConversation()
+      return result.ok ? null : result.error
+    }
     localStorage.setItem(CONVERSATION_STORAGE_KEY, '{oops')
-    expect(loadConversation()).toMatchObject({ ok: false, error: expect.stringContaining('not valid JSON') })
+    expect(errorOf()).toContain('not valid JSON')
     localStorage.setItem(CONVERSATION_STORAGE_KEY, JSON.stringify({ version: 1, messages: [{ role: 'x' }] }))
-    expect(loadConversation()).toMatchObject({ ok: false, error: expect.stringContaining('unexpected format') })
+    expect(errorOf()).toContain('unexpected format')
   })
 
   it('reports storage failures instead of throwing', () => {
