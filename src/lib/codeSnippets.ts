@@ -137,6 +137,51 @@ try {
 }`
 }
 
+export interface GenerativeUiSnippetInput {
+  options: LanguageModelCoreOptions
+  systemPrompt: string
+  prompt: string
+  csp: string
+}
+
+/** Streams model-written HTML into a sandboxed iframe that cannot run scripts or fetch. */
+export function generativeUiSnippet({
+  options,
+  systemPrompt,
+  prompt,
+  csp,
+}: GenerativeUiSnippetInput): string {
+  return `${FEATURE_DETECT}
+
+const session = await LanguageModel.create({
+  ...${json(options)},
+  initialPrompts: [{ role: 'system', content: ${quote(systemPrompt)} }],
+});
+
+// Generated HTML is untrusted: show it only in a sandboxed iframe.
+// An empty sandbox blocks scripts, forms, popups and same-origin access,
+// and the CSP blocks every network request.
+const frame = document.createElement('iframe');
+frame.sandbox = '';
+frame.title = 'Generated preview';
+document.body.append(frame);
+
+const csp = ${quote(csp)};
+const render = (html) => {
+  frame.srcdoc = \`<meta http-equiv="Content-Security-Policy" content="\${csp}">\` + html;
+};
+
+let html = '';
+try {
+  for await (const chunk of session.promptStreaming(${quote(prompt)})) {
+    html += chunk;
+    render(html); // throttle this in real apps
+  }
+} finally {
+  session.destroy();
+}`
+}
+
 export interface MediaPromptSnippetInput {
   options: LanguageModelCoreOptions
   prompt: string

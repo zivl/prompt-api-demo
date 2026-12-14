@@ -2,6 +2,7 @@ import {
   availabilitySnippet,
   chatSnippet,
   createSessionSnippet,
+  generativeUiSnippet,
   mediaPromptSnippet,
   oneShotStreamSnippet,
   multimodalSnippet,
@@ -57,6 +58,12 @@ describe('code snippets', () => {
         parts: ['...frameParts'],
       }),
       oneShotStreamSnippet({ options, systemPrompt: 'Identify JSON.', prompt: '{"a": `1`}' }),
+      generativeUiSnippet({
+        options,
+        systemPrompt: 'Make a card.',
+        prompt: 'Data: {"a":1}',
+        csp: "default-src 'none'; style-src 'unsafe-inline'",
+      }),
       voiceAssistantSnippet({ options, systemPrompt: "Talk like a 'pirate'.", lang: 'en' }),
     ]
     snippets.forEach(expectValidJavaScript)

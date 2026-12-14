@@ -1,4 +1,5 @@
 import ChatOutlined from '@mui/icons-material/ChatOutlined'
+import DashboardCustomizeOutlined from '@mui/icons-material/DashboardCustomizeOutlined'
 import DataObjectOutlined from '@mui/icons-material/DataObjectOutlined'
 import ImageOutlined from '@mui/icons-material/ImageOutlined'
 import MicNoneOutlined from '@mui/icons-material/MicNoneOutlined'
@@ -13,6 +14,7 @@ export const SECTION_IDS = [
   'chat',
   'structured',
   'text-tools',
+  'generative-ui',
   'image',
   'video',
   'voice',
@@ -34,6 +36,7 @@ export const SECTIONS: readonly SectionMeta[] = [
   { id: 'chat', label: 'Chat', icon: ChatOutlined },
   { id: 'structured', label: 'Structured output', icon: DataObjectOutlined },
   { id: 'text-tools', label: 'Text tools', icon: SpellcheckOutlined },
+  { id: 'generative-ui', label: 'Generative UI', icon: DashboardCustomizeOutlined },
   { id: 'image', label: 'Image', icon: ImageOutlined, group: 'Multimodal' },
   { id: 'video', label: 'Video', icon: VideocamOutlined, group: 'Multimodal' },
   { id: 'voice', label: 'Voice', icon: MicNoneOutlined, group: 'Multimodal' },

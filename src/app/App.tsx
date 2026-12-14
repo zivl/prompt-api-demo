@@ -20,6 +20,11 @@ const PAGES: Record<SectionId, ComponentType> = {
   'text-tools': lazy(() =>
     import('../features/text-tools/TextToolsPage').then((m) => ({ default: m.TextToolsPage })),
   ),
+  'generative-ui': lazy(() =>
+    import('../features/generative-ui/GenerativeUiPage').then((m) => ({
+      default: m.GenerativeUiPage,
+    })),
+  ),
   image: lazy(() => import('../features/image/ImagePage').then((m) => ({ default: m.ImagePage }))),
   video: lazy(() => import('../features/video/VideoPage').then((m) => ({ default: m.VideoPage }))),
   voice: lazy(() => import('../features/voice/VoicePage').then((m) => ({ default: m.VoicePage }))),
